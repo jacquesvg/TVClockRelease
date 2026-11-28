@@ -1,20 +1,46 @@
 @using System.Globalization
+@using TvClock.Models
 @using TvClock.Services
 @inject SyncService Sync
 
-<div class="week-grid">
+<div class="week-grid week-timed">
+    <div class="week-gutter">
+        <div class="week-day-head"></div>
+        <div class="week-allday"></div>
+        <div class="week-timeline">
+            @for (var h = StartHour; h < EndHour; h++)
+            {
+                <div class="week-hour-label" style="top:@Pct((h - StartHour) * 60)%">@CalendarMath.FormatTime(DateTime.Today.AddHours(h))</div>
+            }
+        </div>
+    </div>
     @for (var i = 0; i < 7; i++)
     {
         var day = WeekStart.AddDays(i);
+        var events = Sync.EventsFor(day);
+        var allDay = events.Where(e => e.AllDay).ToList();
         <button class="week-col day-target @(day == Today ? "today" : "")" @onclick="() => OnDaySelected.InvokeAsync(day)">
             <div class="week-day-head">
                 <span class="week-dow">@day.ToString("ddd", CultureInfo.CurrentCulture)</span>
                 <span class="week-num">@day.Day</span>
             </div>
-            <div class="week-events">
-                @foreach (var ev in Sync.EventsFor(day))
+            <div class="week-allday">
+                @if (allDay.Count > 0)
                 {
-                    <EventChip Event="ev" Day="day" />
+                    <EventChip Event="allDay[0]" Day="day" />
+                    @if (allDay.Count > 1)
+                    {
+                        <span class="week-allday-more">+@(allDay.Count - 1)</span>
+                    }
+                }
+            </div>
+            <div class="week-timeline">
+                @foreach (var slot in Layout(day, events))
+                {
+                    <div class="week-ev" style="top:@Pct(slot.Top)%;height:@Pct(slot.Height)%;left:@Num(slot.Lane * 100.0 / slot.Lanes)%;width:@Num(100.0 / slot.Lanes)%;--ev-color:@Sync.ColorFor(slot.Event.CalendarKey)">
+                        <span class="week-ev-time">@CalendarMath.FormatTime(slot.Event.Start)</span>
+                        <span class="week-ev-title">@slot.Event.Title</span>
+                    </div>
                 }
             </div>
         </button>
@@ -22,8 +48,71 @@
 </div>
 
 @code {
+    private const int StartHour = 7;
+    private const int EndHour = 22;
+    private const double TotalMinutes = (EndHour - StartHour) * 60;
+    private const double MinMinutes = 20;
+
     [Parameter] public DateOnly WeekStart { get; set; }
     [Parameter] public DateOnly Today { get; set; }
     [Parameter] public CalendarSnapshot? Snapshot { get; set; }
     [Parameter] public EventCallback<DateOnly> OnDaySelected { get; set; }
+
+    private static string Num(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static string Pct(double minutes) => Num(minutes * 100 / TotalMinutes);
+
+    private sealed class Slot(CalendarEvent ev, double top, double height)
+    {
+        public CalendarEvent Event { get; } = ev;
+        public double Top { get; } = top;
+        public double Height { get; } = height;
+        public int Lane { get; set; }
+        public int Lanes { get; set; } = 1;
+    }
+
+    private static List<Slot> Layout(DateOnly day, IEnumerable<CalendarEvent> events)
+    {
+        var rangeStart = day.ToDateTime(new TimeOnly(StartHour, 0));
+        var slots = new List<Slot>();
+        foreach (var ev in events.Where(e => !e.AllDay).OrderBy(e => e.Start).ThenByDescending(e => e.End))
+        {
+            var top = Math.Clamp((ev.Start - rangeStart).TotalMinutes, 0, TotalMinutes - MinMinutes);
+            var bottom = Math.Clamp((ev.End - rangeStart).TotalMinutes, top + MinMinutes, TotalMinutes);
+            slots.Add(new Slot(ev, top, bottom - top));
+        }
+
+        var cluster = new List<Slot>();
+        var laneEnds = new List<double>();
+        double clusterEnd = -1;
+        foreach (var slot in slots)
+        {
+            if (slot.Top >= clusterEnd)
+            {
+                Close(cluster, laneEnds.Count);
+                cluster.Clear();
+                laneEnds.Clear();
+            }
+            var lane = laneEnds.FindIndex(end => end <= slot.Top);
+            if (lane < 0)
+            {
+                lane = laneEnds.Count;
+                laneEnds.Add(0);
+            }
+            laneEnds[lane] = slot.Top + slot.Height;
+            slot.Lane = lane;
+            cluster.Add(slot);
+            clusterEnd = Math.Max(clusterEnd, slot.Top + slot.Height);
+        }
+        Close(cluster, laneEnds.Count);
+        return slots;
+    }
+
+    private static void Close(List<Slot> cluster, int lanes)
+    {
+        foreach (var slot in cluster)
+        {
+            slot.Lanes = Math.Max(1, lanes);
+        }
+    }
 }

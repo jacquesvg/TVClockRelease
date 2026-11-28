@@ -88,6 +88,13 @@ public sealed class SyncService(
             var to = from.AddMonths(3);
 
             var accounts = tokenStore.GetAccounts();
+#if DEBUG
+            if (accounts.Count == 0)
+            {
+                Snapshot = SampleData.Create();
+                return;
+            }
+#endif
             var accountIds = accounts.Select(a => a.Id).ToHashSet();
             var previous = Snapshot;
             var calendars = new List<CalendarInfo>();

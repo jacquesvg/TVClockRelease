@@ -3,15 +3,37 @@
 @inject SyncService Sync
 
 <div class="ev @(Large ? "ev-large" : "")" style="--ev-color:@Sync.ColorFor(Event.CalendarKey)">
-    @if (!Event.AllDay)
+    @if (Large)
     {
-        <span class="ev-time">@(DateOnly.FromDateTime(Event.Start) == Day ? CalendarMath.FormatTime(Event.Start) : "…")</span>
+        <span class="ev-time">@(Event.AllDay ? "All day" : $"{StartText} – {EndText}")</span>
+        <span class="ev-main">
+            <span class="ev-title">@Event.Title</span>
+            @if (!string.IsNullOrEmpty(Event.Location))
+            {
+                <span class="ev-location">&#128205; @Event.Location</span>
+            }
+        </span>
     }
-    <span class="ev-title">@Event.Title</span>
+    else
+    {
+        @if (!Event.AllDay)
+        {
+            <span class="ev-time">@(DateOnly.FromDateTime(Event.Start) == Day ? CalendarMath.FormatTime(Event.Start) : "…")</span>
+        }
+        <span class="ev-title">@Event.Title</span>
+    }
 </div>
 
 @code {
     [Parameter, EditorRequired] public CalendarEvent Event { get; set; } = default!;
     [Parameter] public DateOnly Day { get; set; }
     [Parameter] public bool Large { get; set; }
+
+    private string StartText => DateOnly.FromDateTime(Event.Start) == Day
+        ? CalendarMath.FormatTime(Event.Start)
+        : Event.Start.ToString("m") + " " + CalendarMath.FormatTime(Event.Start);
+
+    private string EndText => DateOnly.FromDateTime(Event.End) == Day || Event.End == Day.AddDays(1).ToDateTime(TimeOnly.MinValue)
+        ? CalendarMath.FormatTime(Event.End)
+        : Event.End.ToString("m") + " " + CalendarMath.FormatTime(Event.End);
 }

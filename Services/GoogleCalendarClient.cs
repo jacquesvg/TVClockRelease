@@ -47,7 +47,7 @@ public sealed class GoogleCalendarClient(HttpClient http, GoogleAuthService auth
         {
             var url = $"{BaseUrl}/calendars/{Uri.EscapeDataString(calendar.Id)}/events"
                       + $"?timeMin={timeMin}&timeMax={timeMax}&singleEvents=true&orderBy=startTime&maxResults=2500"
-                      + "&fields=nextPageToken,items(status,summary,start,end)"
+                      + "&fields=nextPageToken,items(status,summary,location,start,end)"
                       + (pageToken is null ? "" : $"&pageToken={Uri.EscapeDataString(pageToken)}");
             var page = await GetAsync<EventsResponse>(account, url, ct);
             foreach (var item in page.Items ?? [])
@@ -61,6 +61,7 @@ public sealed class GoogleCalendarClient(HttpClient http, GoogleAuthService auth
                 {
                     CalendarKey = calendar.Key,
                     Title = string.IsNullOrWhiteSpace(item.Summary) ? "(busy)" : item.Summary,
+                    Location = string.IsNullOrWhiteSpace(item.Location) ? null : item.Location.Trim(),
                     AllDay = allDay,
                     Start = ToLocal(item.Start),
                     End = ToLocal(item.End),
@@ -122,6 +123,7 @@ public sealed class GoogleCalendarClient(HttpClient http, GoogleAuthService auth
     {
         [JsonPropertyName("status")] public string? Status { get; set; }
         [JsonPropertyName("summary")] public string? Summary { get; set; }
+        [JsonPropertyName("location")] public string? Location { get; set; }
         [JsonPropertyName("start")] public EventDateTime? Start { get; set; }
         [JsonPropertyName("end")] public EventDateTime? End { get; set; }
     }

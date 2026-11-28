@@ -27,8 +27,8 @@
         <ApplicationId>com.familywall.app</ApplicationId>
 
         <!-- Versions -->
-		<ApplicationDisplayVersion>4.0</ApplicationDisplayVersion>
-		<ApplicationVersion>4</ApplicationVersion>
+		<ApplicationDisplayVersion>4.1</ApplicationDisplayVersion>
+		<ApplicationVersion>5</ApplicationVersion>
 
         <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     </PropertyGroup>

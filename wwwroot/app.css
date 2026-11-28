@@ -324,6 +324,107 @@ html, body {
     overflow: hidden;
 }
 
+.week-grid.week-timed {
+    grid-template-columns: 4vw repeat(7, 1fr);
+}
+
+.week-gutter {
+    display: flex;
+    flex-direction: column;
+    padding: 0.8vh 0;
+    border: 3px solid transparent;
+}
+
+.week-col .week-day-head,
+.week-gutter .week-day-head {
+    height: 4vh;
+    margin-bottom: 0.4vh;
+}
+
+.week-allday {
+    height: 3vh;
+    margin-bottom: 0.4vh;
+    display: flex;
+    align-items: center;
+    gap: 0.3vw;
+    overflow: hidden;
+}
+
+    .week-allday .ev {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+    }
+
+.week-allday-more {
+    font-size: 1.5vh;
+    color: var(--text-muted);
+}
+
+.week-timeline {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background-image: linear-gradient(to bottom, var(--btn-bg) 1px, transparent 1px);
+    background-size: 100% calc(100% / 15);
+}
+
+.week-gutter .week-timeline {
+    background: none;
+}
+
+.week-hour-label {
+    position: absolute;
+    right: 0.4vw;
+    transform: translateY(-0.2vh);
+    font-size: 1.4vh;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.week-ev {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 0.2vh 0.3vw;
+    border-left: 0.3vw solid var(--ev-color);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ev-color) calc(var(--ev-mix) + 10%), var(--cell-bg));
+    overflow: hidden;
+    font-size: 1.5vh;
+    line-height: 1.2;
+    display: flex;
+    flex-direction: column;
+}
+
+.week-ev-time {
+    color: var(--text-soft);
+    font-size: 1.3vh;
+}
+
+.week-ev-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ev-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ev-large {
+    white-space: normal;
+}
+
+    .ev-large .ev-time {
+        min-width: 12vw;
+    }
+
+.ev-location {
+    font-size: 2.2vh;
+    color: var(--text-muted);
+}
+
 /* ---------- Month ---------- */
 .month-grid {
     height: 100%;
