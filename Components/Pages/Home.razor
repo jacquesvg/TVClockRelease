@@ -61,6 +61,8 @@
         view = Settings.Current.DefaultView;
         anchor = Today;
         Sync.Changed += OnSyncChanged;
+        backHandler = HandleBack;
+        BackNavigation.Handler = backHandler;
         timer = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(15));
     }
 
@@ -121,16 +123,53 @@
         {
             anchor = Today;
             view = Settings.Current.DefaultView;
+            returnState = null;
         }
         StateHasChanged();
     }
 
-    private void SetView(CalendarViewMode mode) => view = mode;
+    private void SetView(CalendarViewMode mode)
+    {
+        view = mode;
+        returnState = null;
+    }
+
+    private (CalendarViewMode View, DateOnly Anchor)? returnState;
+    private Func<bool, bool>? backHandler;
 
     private void OpenDay(DateOnly day)
     {
+        returnState = (view, anchor);
         anchor = day;
         view = CalendarViewMode.Day;
+    }
+
+    private bool HandleBack(bool keyUp)
+    {
+        if (!keyUp)
+        {
+            return true;
+        }
+        if (returnState is { } back && view == CalendarViewMode.Day)
+        {
+            returnState = null;
+            _ = InvokeAsync(() =>
+            {
+                view = back.View;
+                anchor = back.Anchor;
+                Touch();
+                StateHasChanged();
+            });
+        }
+        else
+        {
+            _ = InvokeAsync(async () =>
+            {
+                Touch();
+                await todayButton.FocusAsync();
+            });
+        }
+        return true;
     }
 
     private void GoToday() => anchor = Today;
@@ -153,6 +192,10 @@
     public void Dispose()
     {
         Sync.Changed -= OnSyncChanged;
+        if (BackNavigation.Handler == backHandler)
+        {
+            BackNavigation.Handler = null;
+        }
         timer?.Dispose();
     }
 }

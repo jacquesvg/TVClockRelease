@@ -1,5 +1,15 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject TvClock.Services.SettingsService Settings
 
-<main class="tv-safe">
+<main class="tv-safe tv-theme theme-@Settings.Current.Theme.ToString().ToLowerInvariant()">
     @Body
 </main>
+
+@code {
+    protected override void OnInitialized() => Settings.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Settings.Changed -= OnChanged;
+}

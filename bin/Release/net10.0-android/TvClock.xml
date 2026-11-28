@@ -4,6 +4,9 @@
         <name>TvClock</name>
     </assembly>
     <members>
+        <member name="T:TvClock.Services.BackNavigation">
+            <summary>Lets the Blazor UI intercept the Android remote Back button.</summary>
+        </member>
         <member name="T:TvClock.Resource">
             <summary>
             Android Resource Designer class.

@@ -36,6 +36,15 @@
                 }
             </div>
 
+            <h2>Colour theme</h2>
+            <div class="set-row">
+                @foreach (var theme in Enum.GetValues<ColorTheme>())
+                {
+                    <button class="cal-btn @(Settings.Current.Theme == theme ? "active" : "")"
+                            @onclick="() => Settings.Update(s => s.Theme = theme)">@theme</button>
+                }
+            </div>
+
             <h2>Start on power-on</h2>
             <div class="set-row">
                 <button class="cal-btn @(Settings.Current.LaunchOnBoot ? "active" : "")" @onclick="() => SetLaunchOnBoot(true)">On</button>

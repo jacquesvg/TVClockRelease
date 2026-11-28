@@ -14,4 +14,13 @@ public class MainActivity : MauiAppCompatActivity
         base.OnCreate(savedInstanceState);
         Window?.AddFlags(Android.Views.WindowManagerFlags.KeepScreenOn);
     }
+
+    public override bool DispatchKeyEvent(Android.Views.KeyEvent? e)
+    {
+        if (e?.KeyCode == Android.Views.Keycode.Back && TvClock.Services.BackNavigation.TryHandle(e.Action == Android.Views.KeyEventActions.Up))
+        {
+            return true;
+        }
+        return base.DispatchKeyEvent(e);
+    }
 }

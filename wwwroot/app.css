@@ -95,11 +95,76 @@ h1:focus {
     padding-left: env(safe-area-inset-left, 0px);
 }
 
+:root, .theme-midnight {
+    --bg: #10102a;
+    --text: #fff;
+    --text-soft: #ccd;
+    --text-muted: #aab;
+    --btn-bg: #24244f;
+    --btn-text: #fff;
+    --cell-bg: #17173a;
+    --accent: #512bd4;
+    --accent-focus: #5f3de0;
+    --accent-text: #fff;
+    --focus: #8ab4f8;
+    --focus-bg: #2f3f6b;
+    --focus-glow1: rgba(138, 180, 248, 0.35);
+    --focus-glow2: rgba(138, 180, 248, 0.55);
+    --highlight: #ffd400;
+    --error: #ff8080;
+    --ev-mix: 22%;
+}
+
+.theme-light {
+    --bg: #f4f5f8;
+    --text: #1a1c22;
+    --text-soft: #3c4049;
+    --text-muted: #5f6672;
+    --btn-bg: #e1e4ea;
+    --btn-text: #1a1c22;
+    --cell-bg: #ffffff;
+    --accent: #1a73e8;
+    --accent-focus: #1765cc;
+    --accent-text: #fff;
+    --focus: #1a73e8;
+    --focus-bg: #d2e3fc;
+    --focus-glow1: rgba(26, 115, 232, 0.30);
+    --focus-glow2: rgba(26, 115, 232, 0.45);
+    --highlight: #b06000;
+    --error: #c5221f;
+    --ev-mix: 18%;
+}
+
+.theme-forest {
+    --bg: #0f1a17;
+    --text: #eef5ef;
+    --text-soft: #c4d6c9;
+    --text-muted: #94ab9b;
+    --btn-bg: #1f3a31;
+    --btn-text: #eef5ef;
+    --cell-bg: #16261f;
+    --accent: #2e8b57;
+    --accent-focus: #38a169;
+    --accent-text: #fff;
+    --focus: #f6c177;
+    --focus-bg: #3a4a2f;
+    --focus-glow1: rgba(246, 193, 119, 0.35);
+    --focus-glow2: rgba(246, 193, 119, 0.55);
+    --highlight: #f6c177;
+    --error: #ff8a80;
+    --ev-mix: 24%;
+}
+
 html, body {
     height: 100%;
     margin: 0;
     background: #10102a;
     color: #fff;
+}
+
+.tv-theme {
+    background: var(--bg);
+    color: var(--text);
 }
 
 .tv-safe {
@@ -158,24 +223,26 @@ html, body {
     padding: 0.6vh 1.2vw;
     border: 3px solid transparent;
     border-radius: 10px;
-    background: #24244f;
-    color: #fff;
+    background: var(--btn-bg);
+    color: var(--btn-text);
 }
 
     .cal-btn.active {
-        background: #512bd4;
+        background: var(--accent);
+        color: var(--accent-text);
     }
 
     .cal-btn:focus {
         outline: none;
-        border-color: #8ab4f8;
-        background: #2f3f6b;
-        box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.35), 0 0 22px rgba(138, 180, 248, 0.55);
+        border-color: var(--focus);
+        background: var(--focus-bg);
+        box-shadow: 0 0 0 2px var(--focus-glow1), 0 0 22px var(--focus-glow2);
         transform: scale(1.06);
     }
 
     .cal-btn.active:focus {
-        background: #5f3de0;
+        background: var(--accent-focus);
+        color: var(--accent-text);
     }
 
 .cal-body {
@@ -192,14 +259,14 @@ html, body {
     padding: 0.2vh 0.4vw;
     margin-bottom: 0.4vh;
     border-left: 0.4vw solid var(--ev-color);
-    background: color-mix(in srgb, var(--ev-color) 22%, transparent);
+    background: color-mix(in srgb, var(--ev-color) var(--ev-mix), transparent);
     border-radius: 4px;
     overflow: hidden;
     white-space: nowrap;
 }
 
 .ev-time {
-    color: #ccd;
+    color: var(--text-soft);
     flex-shrink: 0;
 }
 
@@ -223,7 +290,7 @@ html, body {
 }
 
 .week-col {
-    background: #17173a;
+    background: var(--cell-bg);
     border-radius: 10px;
     padding: 0.8vh 0.5vw;
     overflow: hidden;
@@ -232,7 +299,7 @@ html, body {
 }
 
     .week-col.today {
-        outline: 3px solid #512bd4;
+        outline: 3px solid var(--accent);
     }
 
 .week-day-head {
@@ -244,7 +311,7 @@ html, body {
 
 .week-dow {
     font-size: 2vh;
-    color: #aab;
+    color: var(--text-muted);
     text-transform: uppercase;
 }
 
@@ -269,12 +336,12 @@ html, body {
 .month-dow {
     text-align: center;
     font-size: 1.8vh;
-    color: #aab;
+    color: var(--text-muted);
     text-transform: uppercase;
 }
 
 .month-cell {
-    background: #17173a;
+    background: var(--cell-bg);
     border-radius: 6px;
     padding: 0.4vh 0.3vw;
     overflow: hidden;
@@ -286,7 +353,7 @@ html, body {
     }
 
     .month-cell.today {
-        outline: 3px solid #512bd4;
+        outline: 3px solid var(--accent);
     }
 
     .month-cell .ev {
@@ -301,7 +368,7 @@ html, body {
 
 .month-more {
     font-size: 1.4vh;
-    color: #aab;
+    color: var(--text-muted);
 }
 
 /* ---------- Selectable days ---------- */
@@ -321,8 +388,8 @@ html, body {
 
     .day-target:focus {
         outline: none;
-        border-color: #8ab4f8;
-        box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.35), 0 0 22px rgba(138, 180, 248, 0.55);
+        border-color: var(--focus);
+        box-shadow: 0 0 0 2px var(--focus-glow1), 0 0 22px var(--focus-glow2);
         position: relative;
         z-index: 1;
     }
@@ -337,7 +404,7 @@ html, body {
 
 .day-empty {
     font-size: 3vh;
-    color: #aab;
+    color: var(--text-muted);
     text-align: center;
     margin-top: 10vh;
 }
@@ -364,7 +431,7 @@ html, body {
 .set-page h2 {
     font-size: 2.4vh;
     margin: 2.5vh 0 1vh;
-    color: #ccd;
+    color: var(--text-soft);
 }
 
 .set-columns {
@@ -382,16 +449,16 @@ html, body {
 .set-address {
     font-size: 3vh;
     font-weight: 600;
-    color: #ffd400;
+    color: var(--highlight);
     margin: 0;
 }
 
 .set-hint {
-    color: #aab;
+    color: var(--text-muted);
 }
 
 .set-error {
-    color: #ff8080;
+    color: var(--error);
 }
 
 .set-account {
@@ -399,7 +466,7 @@ html, body {
     justify-content: space-between;
     gap: 1vw;
     padding: 0.6vh 0;
-    border-bottom: 1px solid #24244f;
+    border-bottom: 1px solid var(--btn-bg);
 }
 
 .set-cal {
@@ -426,5 +493,5 @@ html, body {
 }
 
     .set-cal-name small {
-        color: #aab;
+        color: var(--text-muted);
     }
