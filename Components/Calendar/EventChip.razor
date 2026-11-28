@@ -1,0 +1,17 @@
+@using TvClock.Models
+@using TvClock.Services
+@inject SyncService Sync
+
+<div class="ev @(Large ? "ev-large" : "")" style="--ev-color:@Sync.ColorFor(Event.CalendarKey)">
+    @if (!Event.AllDay)
+    {
+        <span class="ev-time">@(DateOnly.FromDateTime(Event.Start) == Day ? CalendarMath.FormatTime(Event.Start) : "…")</span>
+    }
+    <span class="ev-title">@Event.Title</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CalendarEvent Event { get; set; } = default!;
+    [Parameter] public DateOnly Day { get; set; }
+    [Parameter] public bool Large { get; set; }
+}

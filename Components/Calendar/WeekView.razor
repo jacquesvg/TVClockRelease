@@ -1,0 +1,29 @@
+@using System.Globalization
+@using TvClock.Services
+@inject SyncService Sync
+
+<div class="week-grid">
+    @for (var i = 0; i < 7; i++)
+    {
+        var day = WeekStart.AddDays(i);
+        <button class="week-col day-target @(day == Today ? "today" : "")" @onclick="() => OnDaySelected.InvokeAsync(day)">
+            <div class="week-day-head">
+                <span class="week-dow">@day.ToString("ddd", CultureInfo.CurrentCulture)</span>
+                <span class="week-num">@day.Day</span>
+            </div>
+            <div class="week-events">
+                @foreach (var ev in Sync.EventsFor(day))
+                {
+                    <EventChip Event="ev" Day="day" />
+                }
+            </div>
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter] public DateOnly WeekStart { get; set; }
+    [Parameter] public DateOnly Today { get; set; }
+    [Parameter] public CalendarSnapshot? Snapshot { get; set; }
+    [Parameter] public EventCallback<DateOnly> OnDaySelected { get; set; }
+}

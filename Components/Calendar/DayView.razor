@@ -1,0 +1,21 @@
+@using TvClock.Services
+@inject SyncService Sync
+
+<div class="day-list">
+    @{
+        var events = Sync.EventsFor(Day);
+    }
+    @if (events.Count == 0)
+    {
+        <div class="day-empty">No events</div>
+    }
+    @foreach (var ev in events)
+    {
+        <EventChip Event="ev" Day="Day" Large="true" />
+    }
+</div>
+
+@code {
+    [Parameter] public DateOnly Day { get; set; }
+    [Parameter] public CalendarSnapshot? Snapshot { get; set; }
+}

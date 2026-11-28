@@ -1,0 +1,181 @@
+@page "/settings"
+@using System.Globalization
+@using TvClock.Models
+@using TvClock.Services
+@implements IDisposable
+@inject SyncService Sync
+@inject SettingsService Settings
+@inject TokenStore Tokens
+@inject SetupServer Server
+@inject NavigationManager Nav
+
+<div class="set-page">
+    <div class="set-top">
+        <button class="cal-btn" @ref="backButton" @onclick="Back">&#9664; Back</button>
+        <h1>Settings</h1>
+        <button class="cal-btn" @onclick="Sync.RequestSync">Sync now</button>
+    </div>
+
+    <div class="set-columns">
+        <div class="set-col">
+            <h2>Refresh interval</h2>
+            <div class="set-row">
+                @foreach (var minutes in RefreshOptions)
+                {
+                    <button class="cal-btn @(Settings.Current.RefreshMinutes == minutes ? "active" : "")"
+                            @onclick="() => SetRefresh(minutes)">@minutes min</button>
+                }
+            </div>
+
+            <h2>Default view</h2>
+            <div class="set-row">
+                @foreach (var mode in Enum.GetValues<CalendarViewMode>())
+                {
+                    <button class="cal-btn @(Settings.Current.DefaultView == mode ? "active" : "")"
+                            @onclick="() => SetDefaultView(mode)">@mode</button>
+                }
+            </div>
+
+            <h2>Start on power-on</h2>
+            <div class="set-row">
+                <button class="cal-btn @(Settings.Current.LaunchOnBoot ? "active" : "")" @onclick="() => SetLaunchOnBoot(true)">On</button>
+                <button class="cal-btn @(!Settings.Current.LaunchOnBoot ? "active" : "")" @onclick="() => SetLaunchOnBoot(false)">Off</button>
+            </div>
+            @if (Settings.Current.LaunchOnBoot && !overlayGranted)
+            {
+                <p class="set-error">Android blocks auto-start until "Display over other apps" is allowed for FamilyWall.</p>
+                <div class="set-row">
+                    <button class="cal-btn" @onclick="OpenPermission">Allow…</button>
+                </div>
+                @if (permissionHint)
+                {
+                    <p class="set-hint">This TV has no settings screen for it. From a PC run:<br /><code>adb shell appops set com.familywall.app SYSTEM_ALERT_WINDOW allow</code></p>
+                }
+            }
+            <p class="set-hint">Opens FamilyWall when the TV starts up. Some TVs only send this after a full restart, not when waking from standby.</p>
+
+            <h2>Phone / PC setup</h2>
+            <p class="set-address">@Server.Address</p>
+            @if (Server.Error is not null)
+            {
+                <p class="set-error">Setup server error: @Server.Error</p>
+            }
+            <p class="set-hint">Open this address on a device on the same network to link Google accounts.</p>
+
+            <h2>Accounts</h2>
+            @if (accounts.Count == 0)
+            {
+                <p class="set-hint">No accounts linked.</p>
+            }
+            @foreach (var account in accounts)
+            {
+                <div class="set-account">
+                    <span>@account.Email</span>
+                    @if (account.NeedsRelink)
+                    {
+                        <span class="set-error">Re-link account</span>
+                    }
+                    else if (account.LastError is not null)
+                    {
+                        <span class="set-error">Sync error</span>
+                    }
+                    else if (account.LastSync is { } last)
+                    {
+                        <span class="set-hint">@last.LocalDateTime.ToString("g", CultureInfo.CurrentCulture)</span>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="set-col">
+            <h2>Calendars</h2>
+            @if (Sync.Snapshot.Calendars.Count == 0)
+            {
+                <p class="set-hint">Calendars appear after the first sync.</p>
+            }
+            @foreach (var calendar in Sync.Snapshot.Calendars.OrderBy(c => c.AccountEmail).ThenBy(c => c.Name))
+            {
+                var visible = Settings.IsVisible(calendar.Key);
+                <div class="set-cal @(visible ? "" : "hidden-cal")">
+                    <span class="set-swatch" style="background:@Settings.ColorFor(calendar)"></span>
+                    <span class="set-cal-name">@calendar.Name<br /><small>@calendar.AccountEmail</small></span>
+                    <button class="cal-btn" @onclick="() => ToggleVisible(calendar)">@(visible ? "Shown" : "Hidden")</button>
+                    <button class="cal-btn" @onclick="() => NextColor(calendar)">Color</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly int[] RefreshOptions = [1, 5, 10, 15, 30, 60];
+    private static readonly string[] Palette =
+        ["#d50000", "#e67c73", "#f4511e", "#f6bf26", "#33b679", "#0b8043", "#039be5", "#3f51b5", "#7986cb", "#8e24aa", "#616161"];
+
+    private ElementReference backButton;
+    private List<LinkedAccount> accounts = [];
+    private bool overlayGranted = AutoStartPermission.IsGranted;
+    private bool permissionHint;
+
+    private void SetLaunchOnBoot(bool enabled)
+    {
+        Settings.Update(s => s.LaunchOnBoot = enabled);
+        overlayGranted = AutoStartPermission.IsGranted;
+    }
+
+    private void OpenPermission() => permissionHint = !AutoStartPermission.TryOpenSettings();
+
+    protected override void OnInitialized()
+    {
+        accounts = Tokens.GetAccounts().ToList();
+        Sync.Changed += OnChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await backButton.FocusAsync();
+        }
+    }
+
+    private void SetRefresh(int minutes)
+    {
+        Settings.Update(s => s.RefreshMinutes = minutes);
+        Sync.RequestSync();
+    }
+
+    private void SetDefaultView(CalendarViewMode mode) => Settings.Update(s => s.DefaultView = mode);
+
+    private void ToggleVisible(CalendarInfo calendar) => Settings.Update(s =>
+    {
+        if (!s.HiddenCalendars.Remove(calendar.Key))
+        {
+            s.HiddenCalendars.Add(calendar.Key);
+        }
+    });
+
+    private void NextColor(CalendarInfo calendar) => Settings.Update(s =>
+    {
+        var current = Settings.ColorFor(calendar);
+        var index = Array.FindIndex(Palette, c => string.Equals(c, current, StringComparison.OrdinalIgnoreCase));
+        if (index == Palette.Length - 1)
+        {
+            s.ColorOverrides.Remove(calendar.Key);
+        }
+        else
+        {
+            s.ColorOverrides[calendar.Key] = Palette[index + 1];
+        }
+    });
+
+    private void Back() => Nav.NavigateTo("/");
+
+    private void OnChanged() => InvokeAsync(() =>
+    {
+        accounts = Tokens.GetAccounts().ToList();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Sync.Changed -= OnChanged;
+}

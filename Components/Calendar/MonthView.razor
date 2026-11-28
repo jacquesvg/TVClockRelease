@@ -1,0 +1,39 @@
+@using System.Globalization
+@using TvClock.Services
+@inject SyncService Sync
+
+<div class="month-grid">
+    @for (var i = 0; i < 7; i++)
+    {
+        <div class="month-dow">@CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((i + 1) % 7))</div>
+    }
+    @for (var i = 0; i < 42; i++)
+    {
+        var day = gridStart.AddDays(i);
+        var events = Sync.EventsFor(day);
+        <button class="month-cell day-target @(day.Month != Month.Month ? "other" : "") @(day == Today ? "today" : "")" @onclick="() => OnDaySelected.InvokeAsync(day)">
+            <div class="month-num">@day.Day</div>
+            @foreach (var ev in events.Take(MaxPerCell))
+            {
+                <EventChip Event="ev" Day="day" />
+            }
+            @if (events.Count > MaxPerCell)
+            {
+                <div class="month-more">+@(events.Count - MaxPerCell)</div>
+            }
+        </button>
+    }
+</div>
+
+@code {
+    private const int MaxPerCell = 3;
+    private DateOnly gridStart;
+
+    [Parameter] public DateOnly Month { get; set; }
+    [Parameter] public DateOnly Today { get; set; }
+    [Parameter] public CalendarSnapshot? Snapshot { get; set; }
+    [Parameter] public EventCallback<DateOnly> OnDaySelected { get; set; }
+
+    protected override void OnParametersSet() =>
+        gridStart = CalendarMath.StartOfWeek(new DateOnly(Month.Year, Month.Month, 1));
+}
