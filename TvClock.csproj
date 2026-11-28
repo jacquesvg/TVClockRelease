@@ -21,10 +21,10 @@
         <MauiXamlInflator>SourceGen</MauiXamlInflator>
 
         <!-- Display name -->
-        <ApplicationTitle>TvClock</ApplicationTitle>
+        <ApplicationTitle>FamilyWall</ApplicationTitle>
 
         <!-- App Identifier -->
-        <ApplicationId>com.tvclock.app</ApplicationId>
+        <ApplicationId>com.familywall.app</ApplicationId>
 
         <!-- Versions -->
 		<ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>

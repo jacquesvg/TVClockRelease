@@ -9,4 +9,9 @@ namespace TvClock;
 [IntentFilter(new[] { Intent.ActionMain }, Categories = new[] { Intent.CategoryLauncher, Intent.CategoryLeanbackLauncher })]
 public class MainActivity : MauiAppCompatActivity
 {
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        Window?.AddFlags(Android.Views.WindowManagerFlags.KeepScreenOn);
+    }
 }
